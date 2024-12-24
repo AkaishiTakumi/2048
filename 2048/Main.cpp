@@ -1,4 +1,4 @@
-﻿# include <Siv3D.hpp> // Siv3D v0.6.15
+﻿# include <Siv3D.hpp> // Siv3D v0.6.15 
 
 constexpr int GRID_SIZE = 4; // グリッドのサイズ（4x4）
 constexpr int CELL_SIZE = 120; // セルの大きさ
@@ -24,7 +24,7 @@ void addRandomTile()
 	if (emptyCells.empty()) return; // 空きがない場合は何もしない
 
 	const auto& [x, y] = emptyCells.choice();
-	board[y][x] = (RandomBool(0.9) ? 2 : 4); // 90% で 2, 10% で 4
+	board[y][x] = (RandomBool(0.9) ? 1 : 2); // 90% で 1, 10% で 2 (イラストA と B)
 }
 
 // ゲーム初期化
@@ -57,7 +57,7 @@ bool slideLeft()
 		{
 			if (row[i] == row[i + 1])
 			{
-				row[i] *= 2;
+				row[i] += 1; // 数値の代わりにレベルを上げる (1 -> 2 -> 3...)
 				row.erase(row.begin() + i + 1);
 			}
 		}
@@ -135,7 +135,7 @@ bool slideUp()
 			{
 				column.push_back(board[y][x]);
 			}
-		}
+}
 
 		for (size_t i = 0; i + 1 < column.size(); ++i)
 		{
@@ -183,7 +183,7 @@ bool slideDown()
 		{
 			if (column[i] == column[i + 1])
 			{
-				column[i] *= 2;
+				column[i] += 1; // 数値の代わりにレベルを上げる (1 -> 2 -> 3...)
 				column.erase(column.begin() + i + 1);
 			}
 		}
@@ -212,6 +212,11 @@ void Main()
 	FontAsset::Register(U"GameFont", 40, Typeface::Bold);
 
 	FontAsset::Register(U"ButtonFont", 30, Typeface::Regular);
+
+	// イラストの読み込み
+	const Texture illustrationA(U"example_a.png");
+	const Texture illustrationB(U"example_b.png");
+	const Texture illustrationC(U"example_c.png");
 
 	initGame();
 
@@ -242,12 +247,22 @@ void Main()
 		{
 			for (int x = 0; x < GRID_SIZE; ++x)
 			{
-				Rect rect(x * CELL_SIZE+20, y * CELL_SIZE+100, CELL_SIZE - 5);
+				Rect rect(x * CELL_SIZE + 20, y * CELL_SIZE + 100, CELL_SIZE - 5);
 				rect.rounded(10).draw(Palette::Orange);
 				if (board[y][x] > 0)
 				{
-					rect.stretched(-10).draw(ColorF(1.0, 0.8, 0.6));
-					FontAsset(U"GameFont")(board[y][x]).drawAt(rect.center(), Palette::Black);
+					switch (board[y][x])
+					{
+					case 1:
+						illustrationA.resized(x * CELL_SIZE + 20, y * CELL_SIZE + 100).draw(rect.pos);
+						break;
+					case 2:
+						illustrationB.resized(x * CELL_SIZE + 20, y * CELL_SIZE + 100).draw(rect.pos);
+						break;
+					case 3:
+						illustrationC.resized(x * CELL_SIZE + 20, y * CELL_SIZE + 100).draw(rect.pos);
+						break;
+					}
 				}
 			}
 		}
